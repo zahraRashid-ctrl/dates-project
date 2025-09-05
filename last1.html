@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رقاقة التمر الذكية - عرض ثلاثي الأبعاد</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to bottom, #f8f0e3, #e6d2b5);
+            color: #5c3d2e;
+            overflow-x: hidden;
+        }
+        
+        header {
+            background-color: #8b4513;
+            color: #fff;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        h1 {
+            margin: 0;
+            font-size: 2.2rem;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            margin-top: 0.5rem;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .scene-container {
+            width: 100%;
+            height: 500px;
+            margin: 2rem 0;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            background: #fff;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 0.8rem 1.5rem;
+            background-color: #8b4513;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn:hover {
+            background-color: #6b2f0c;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .info-section {
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .info-section h2 {
+            color: #8b4513;
+            border-bottom: 2px solid #e6d2b5;
+            padding-bottom: 0.5rem;
+        }
+        
+        .color-indicators {
+            display: flex;
+            justify-content: space-around;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+        
+        .color-item {
+            text-align: center;
+            width: 150px;
+            margin: 1rem;
+        }
+        
+        .color-box {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto;
+            border: 3px solid #fff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .normal {
+            background: rgba(255, 255, 255, 0.3);
+            border: 2px dashed #aaa;
+        }
+        
+        .high {
+            background: linear-gradient(45deg, #ffd700, #ffaa00);
+        }
+        
+        .low {
+            background: linear-gradient(45deg, #ff4d4d, #cc0000);
+        }
+        
+        footer {
+            background-color: #5c3d2e;
+            color: #fff;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+        
+        @media (max-width: 768px) {
+            .scene-container {
+                height: 350px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>رقاقة التمر الذكية</h1>
+        <div class="subtitle">تقنية ثلاثية الأبعاد توضح آلية عمل الرقاقة في كشف تلف الأطعمة</div>
+    </header>
+    
+    <div class="container">
+        <div class="scene-container" id="scene-container">
+            <!-- سيتم إنشاء المشهد ثلاثي الأبعاد هنا بواسطة Three.js -->
+        </div>
+        
+        <div class="controls">
+            <button class="btn" id="normal-ph">درجة حموضة طبيعية (شفاف)</button>
+            <button class="btn" id="high-ph">درجة حموضة عالية (أصفر)</button>
+            <button class="btn" id="low-ph">درجة حموضة منخفضة (أحمر)</button>
+            <button class="btn" id="rotate">تدوير الرقاقة</button>
+            <button class="btn" id="reset">إعادة التعيين</button>
+        </div>
+        
+        <div class="color-indicators">
+            <div class="color-item">
+                <div class="color-box normal"></div>
+                <p>لون الرقاقة عند درجة الحموضة الطبيعية</p>
+            </div>
+            <div class="color-item">
+                <div class="color-box high"></div>
+                <p>لون الرقاقة عند درجة الحموضة العالية</p>
+            </div>
+            <div class="color-item">
+                <div class="color-box low"></div>
+                <p>لون الرقاقة عند درجة الحموضة المنخفضة</p>
+            </div>
+        </div>
+        
+        <div class="info-section">
+            <h2>كيف تعمل الرقاقة الذكية؟</h2>
+            <p>تعتمد الرقاقة على مستخلصات من نواة التمر مثل المركبات الفينولية والسكريات المختزلة، وهذه المواد حساسة لدرجات الحموضة. عندما تتعرض الرقاقة لتغير في درجة الحموضة نتيجة فساد الطعام، يتغير لونها فوراً مما ينبه المستهلك إلى حالة الطعام.</p>
+        </div>
+        
+        <div class="info-section">
+            <h2>فوائد المشروع</h2>
+            <ul>
+                <li>تقليل الفاقد والهدر الغذائي</li>
+                <li>تعزيز اقتصاد الدولة باستخدام نواة التمر</li>
+                <li>كشف تلف الأطعمة بشكل فوري وبتكلفة منخفضة</li>
+                <li>صديقة للبيئة وتدعم الاستدامة</li>
+            </ul>
+        </div>
+    </div>
+    
+    <footer>
+        <p>مشروع رقاقة التمر الذكية - تقديم طالبات قسم الأمن السيبراني</p>
+        <p>جامعة طيبة - المملكة العربية السعودية</p>
+    </footer>
+
+    <script>
+        // تهيئة المشهد ثلاثي الأبعاد
+        let scene, camera, renderer, chip, meat, controls;
+        let isRotating = false;
+        
+        function init() {
+            // إنشاء المشهد
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xf8f0e3);
+            
+            // إنشاء الكاميرا
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 5;
+            
+            // إنشاء العارض
+            const container = document.getElementById('scene-container');
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            container.appendChild(renderer.domElement);
+            
+            // إضافة التحكم بالمشهد
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            
+            // إضافة الإضاءة
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(5, 5, 5);
+            scene.add(directionalLight);
+            
+            // إنشاء قطعة اللحم
+            createMeat();
+            
+            // إنشاء رقاقة التمر
+            createChip();
+            
+            // وضع الرقاقة ملاصقة لسطح اللحم
+            chip.position.y = -0.2; // ملاصقة للسطح
+            
+            // جعل المشهد يستجيب لتغير حجم النافذة
+            window.addEventListener('resize', onWindowResize);
+            
+            // إضافة معالجي الأحداث للأزرار
+            document.getElementById('normal-ph').addEventListener('click', () => changeChipColor(0xffffff, 0.3));
+            document.getElementById('high-ph').addEventListener('click', () => changeChipColor(0xffd700, 0.8));
+            document.getElementById('low-ph').addEventListener('click', () => changeChipColor(0xff4d4d, 0.8));
+            document.getElementById('rotate').addEventListener('click', toggleRotation);
+            document.getElementById('reset').addEventListener('click', resetChip);
+            
+            // بدء التصيير
+            animate();
+        }
+        
+        function createMeat() {
+            // إنشاء قطعة اللحم
+            const meatGeometry = new THREE.BoxGeometry(3, 0.5, 2);
+            const meatTexture = new THREE.MeshLambertMaterial({ 
+                color: 0xA52A2A,
+                roughness: 0.8
+            });
+            
+            meat = new THREE.Mesh(meatGeometry, meatTexture);
+            meat.position.y = -0.5;
+            scene.add(meat);
+            
+            // إضافة بعض التفاصيل للحم
+            const fatGeometry = new THREE.BoxGeometry(0.3, 0.1, 0.3);
+            const fatMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
+            
+            for (let i = 0; i < 5; i++) {
+                const fat = new THREE.Mesh(fatGeometry, fatMaterial);
+                fat.position.set(
+                    Math.random() * 2 - 1,
+                    -0.2,
+                    Math.random() * 1.5 - 0.75
+                );
+                meat.add(fat);
+            }
+        }
+        
+        function createChip() {
+            // إنشاء رقاقة مستطيلة رفيعة جداً مثل الورقة
+            const geometry = new THREE.BoxGeometry(2.9, 0.01, 1.9); // رقيقة جداً
+            const material = new THREE.MeshPhongMaterial({ 
+                color: 0xffffff,
+                transparent: true,
+                opacity: 0.3,
+                shininess: 80,
+                specular: 0xffffff,
+                side: THREE.DoubleSide // لجعلها مرئية من جميع الجهات
+            });
+            
+            chip = new THREE.Mesh(geometry, material);
+            scene.add(chip);
+        }
+        
+        function changeChipColor(color, opacity) {
+            chip.material.color.set(color);
+            chip.material.opacity = opacity;
+        }
+        
+        function toggleRotation() {
+            isRotating = !isRotating;
+        }
+        
+        function resetChip() {
+            chip.rotation.set(0, 0, 0);
+            changeChipColor(0xffffff, 0.3);
+            isRotating = false;
+            controls.reset();
+        }
+        
+        function onWindowResize() {
+            const container = document.getElementById('scene-container');
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            if (isRotating) {
+                chip.rotation.y += 0.01;
+            }
+            
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        
+        // بدء التطبيق
+        init();
+    </script>
+</body>
+</html>
